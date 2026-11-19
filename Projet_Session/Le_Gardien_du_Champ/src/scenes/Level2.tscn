@@ -1,7 +1,8 @@
-[gd_scene load_steps=21 format=3]
+[gd_scene load_steps=22 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/Player.tscn" id="1"]
-[ext_resource type="PackedScene" path="res://scenes/Insect.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/Beetle.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/Wasp.tscn" id="15"]
 [ext_resource type="Script" path="res://scripts/field.gd" id="3"]
 [ext_resource type="Texture2D" path="res://assets/jungle_sky.png" id="4"]
 [ext_resource type="Texture2D" path="res://assets/jungle_mountains.png" id="5"]
@@ -29,8 +30,9 @@ size = Vector2(2400, 50)
 size = Vector2(145, 17)
 
 [node name="Main" type="Node2D"]
-level_number = 2
 script = ExtResource("11")
+level_number = 2
+enemy_scenes = Array[PackedScene]([ExtResource("2"), ExtResource("15")])
 
 [node name="ParallaxSky" type="Parallax2D" parent="."]
 scroll_scale = Vector2(0, 0)
@@ -98,6 +100,10 @@ position = Vector2(0, -180)
 [node name="Field" type="Node2D" parent="."]
 script = ExtResource("13")
 
+[node name="CropLayer" type="Node2D" parent="."]
+script = ExtResource("13")
+crop_layer_only = true
+
 [node name="Ground" type="StaticBody2D" parent="."]
 collision_layer = 2
 collision_mask = 0
@@ -109,13 +115,13 @@ shape = SubResource("1")
 [node name="Player" parent="." instance=ExtResource("1")]
 position = Vector2(145, 142)
 
-[node name="Insect1" parent="." instance=ExtResource("2")]
+[node name="Insect1" parent="." instance=ExtResource("15")]
 position = Vector2(350, 154)
 
 [node name="Insect2" parent="." instance=ExtResource("2")]
 position = Vector2(740, 154)
 
-[node name="Insect3" parent="." instance=ExtResource("2")]
+[node name="Insect3" parent="." instance=ExtResource("15")]
 position = Vector2(1080, 154)
 
 [node name="Insect4" parent="." instance=ExtResource("2")]
@@ -124,7 +130,7 @@ position = Vector2(1510, 154)
 [node name="Insect5" parent="." instance=ExtResource("2")]
 position = Vector2(1910, 154)
 
-[node name="Insect6" parent="." instance=ExtResource("2")]
+[node name="Insect6" parent="." instance=ExtResource("15")]
 position = Vector2(2120, 154)
 
 [node name="Platforms" type="Node2D" parent="."]
@@ -188,7 +194,7 @@ offset_right = 690.0
 offset_bottom = 45.0
 theme_override_colors/font_color = Color(1, 0.96, 0.8, 1)
 theme_override_font_sizes/font_size = 17
-text = "A/D ou fleches : marcher  |  Espace : sauter  |  J : lancer des graines"
+text = "A/D ou fleches : marcher  |  Espace : sauter  |  J : tirer devant  |  Clic gauche : viser et tirer"
 
 [node name="Status" type="Label" parent="Help"]
 offset_left = 14.0

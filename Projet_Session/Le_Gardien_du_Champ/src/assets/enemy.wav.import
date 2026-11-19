@@ -2,7 +2,7 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://7gqlipojbh0i"
+uid="uid://0msq8w16lswn"
 path="res://.godot/imported/enemy.wav-e48b505ebfaf34654d923acd51c26f58.sample"
 
 [deps]
@@ -21,4 +21,4 @@ edit/normalize=false
 edit/loop_mode=0
 edit/loop_begin=0
 edit/loop_end=-1
-compress/mode=2
+compress/mode=0

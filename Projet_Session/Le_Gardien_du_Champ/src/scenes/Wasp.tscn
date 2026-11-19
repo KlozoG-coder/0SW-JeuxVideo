@@ -1,0 +1,29 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/insect.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/wasp_sheet.png" id="2"]
+
+[sub_resource type="CircleShape2D" id="1"]
+radius = 13.0
+
+[node name="Wasp" type="Area2D"]
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("1")
+anim_fps = 12.0
+patrol_distance = 130.0
+patrol_speed = 62.0
+chase_speed = 118.0
+detection_distance = 230.0
+max_health = 4
+points = 200
+hover_amplitude = 10.0
+show_health_bar = true
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture_filter = 1
+texture = ExtResource("2")
+hframes = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("1")

@@ -15,6 +15,8 @@ var saved_best: int = 0
 # Les insectes initiaux forment la première vague. Deux vagues
 # supplémentaires sont générées avant la fin de chaque niveau.
 const INSECT_SCENE: PackedScene = preload("res://scenes/Insect.tscn")
+# Types d'ennemis des vagues (vide = insecte standard). Niveau 2 : scarabée et frelon.
+@export var enemy_scenes: Array[PackedScene] = []
 const MAX_WAVES: int = 3
 var director: WaveDirector = WaveDirector.new()
 var wave_number: int = 1
@@ -28,6 +30,7 @@ var current_wave_config: Dictionary = {}
 @onready var player: Player = $Player
 @onready var hud: Label = $Help/Status
 @onready var message: Label = $Help/GameMessage
+@onready var crop_layer: Node2D = get_node_or_null("CropLayer")
 
 func _ready() -> void:
     crop_health = starting_crop_health
@@ -37,6 +40,7 @@ func _ready() -> void:
         total_enemies += 1
         insect.defeated.connect(_on_insect_defeated)
     $CropZone.crop_damaged.connect(_on_crop_damaged)
+    $CropZone.insect_touched.connect(_on_insect_touched)
     _load_best()
     wave_started_at = Time.get_ticks_msec() / 1000.0
     _update_hud(player.health)
@@ -80,7 +84,10 @@ func _start_next_wave() -> void:
     _update_hud(player.health)
 
 func _spawn_insect() -> void:
-    var insect := INSECT_SCENE.instantiate()
+    var scene: PackedScene = INSECT_SCENE
+    if not enemy_scenes.is_empty():
+        scene = enemy_scenes.pick_random()
+    var insect := scene.instantiate()
     # Spawn à proximité de la zone visible du joueur, dans les limites du niveau.
     var offset: float = 290.0 if spawn_remaining % 2 == 0 else -290.0
     var spawn_x: float = clampf(player.global_position.x + offset, 280.0, 2180.0)
@@ -103,9 +110,22 @@ func _on_crop_damaged(amount: int) -> void:
     if game_over:
         return
     crop_health = maxi(0, crop_health - amount)
+    _update_crop_visual()
     _update_hud(player.health)
     if crop_health == 0:
-        _finish(false, "LES CULTURES SONT DETRUITES !")
+        _finish(false, "VOS CULTURES DE CETTE SAISON SONT DÉTRUITES !")
+
+# Les cultures rougissent (shader) à mesure qu'elles sont détruites.
+func _update_crop_visual() -> void:
+    if crop_layer == null:
+        return
+    var destroyed: float = 1.0 - float(crop_health) / float(maxi(starting_crop_health, 1))
+    crop_layer.set_damage(pow(destroyed, 0.7))
+    crop_layer.flash_hit()
+
+func _on_insect_touched() -> void:
+    if crop_layer != null and not game_over:
+        crop_layer.flash_hit()
 
 func _update_hud(remaining: int) -> void:
     hud.text = "Niveau : %d  Vague : %d/%d  Vies : %d/3  Cultures : %d%%  Score : %d  Record : %d" % [level_number, wave_number, MAX_WAVES, remaining, crop_health, score, saved_best]
@@ -125,7 +145,7 @@ func _complete_level() -> void:
 func _finish(won: bool, description: String) -> void:
     game_over = true
     _save_best()
-    message.text = description + ("  |  R : Rejouer" if not won else "  |  R : Rejouer")
+    message.text = description + "\nR : Rejouer"
     message.visible = true
     player.set_physics_process(false)
     player.get_node("StateMachine").set_physics_process(false)

@@ -13,9 +13,3 @@ func physics_update(delta: float) -> void:
         change_state("PlayerJump")
     elif Input.get_axis("left", "right") != 0.0:
         change_state("PlayerRun")
-    elif Input.is_action_just_pressed("attack"):
-        change_state("PlayerAttack")
-
-func handle_input(event: InputEvent) -> void:
-    if event.is_action_pressed("attack"):
-        change_state("PlayerAttack")
