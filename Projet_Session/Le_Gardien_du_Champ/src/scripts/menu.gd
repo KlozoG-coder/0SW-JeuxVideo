@@ -1,10 +1,10 @@
 extends Control
 
 var main_panel: VBoxContainer
-var options_panel: VBoxContainer
-var instructions_panel: VBoxContainer
+var options_panel: Control
 
 func _ready() -> void:
+    AudioManager.play_music("music_menu")
     # Image de fond du menu (village, montagnes et ciel), recadrée pour remplir l'écran
     var background := TextureRect.new()
     background.texture = load("res://assets/menu_background.png")
@@ -31,21 +31,12 @@ func _ready() -> void:
     _heading(main_panel, "LE GARDIEN DU CHAMP")
     _heading(main_panel, "Protégez les récoltes du village !")
     _button(main_panel, "Jouer", func(): _start())
-    _button(main_panel, "Instructions", func(): _show(instructions_panel))
     _button(main_panel, "Options", func(): _show(options_panel))
     _button(main_panel, "Quitter", func(): get_tree().quit())
-    options_panel = _panel(holder)
-    _heading(options_panel, "OPTIONS")
-    _slider(options_panel, "Musique", "Music")
-    _slider(options_panel, "Effets sonores", "SFX")
-    _button(options_panel, "Retour", func(): _show(main_panel))
-    instructions_panel = _panel(holder)
-    _heading(instructions_panel, "INSTRUCTIONS")
-    _heading(instructions_panel, "A / D : avancer     Espace : sauter")
-    _heading(instructions_panel, "J ou clic gauche : lancer des graines")
-    _heading(instructions_panel, "Échap : pause     Ctrl+M : couper le son")
-    _heading(instructions_panel, "Protégez les cultures et éliminez 3 vagues par niveau.")
-    _button(instructions_panel, "Retour", func(): _show(main_panel))
+    # Les instructions (touches du jeu) sont dans Options, pas dans le menu principal.
+    options_panel = OptionsPanel.new()
+    options_panel.back_requested.connect(func(): _show(main_panel))
+    holder.add_child(options_panel)
     _show(main_panel)
 
 func _panel(parent: Node) -> VBoxContainer:
@@ -79,10 +70,10 @@ func _slider(parent: Node, title: String, bus: String) -> void:
     slider.value_changed.connect(func(v: float): AudioManager.set_volume(bus, v))
     parent.add_child(slider)
 
-func _show(active: VBoxContainer) -> void:
+func _show(active: Control) -> void:
     main_panel.visible = active == main_panel
     options_panel.visible = active == options_panel
-    instructions_panel.visible = active == instructions_panel
 
 func _start() -> void:
+    RunStats.reset()
     get_tree().change_scene_to_file("res://scenes/Main.tscn")

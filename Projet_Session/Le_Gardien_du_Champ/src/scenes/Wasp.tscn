@@ -12,13 +12,18 @@ collision_mask = 1
 script = ExtResource("1")
 anim_fps = 12.0
 patrol_distance = 130.0
-patrol_speed = 62.0
-chase_speed = 118.0
+patrol_speed = 75.0
+chase_speed = 155.0
 detection_distance = 230.0
 max_health = 4
 points = 200
-hover_amplitude = 10.0
+hover_amplitude = 6.0
 show_health_bar = true
+flying = true
+cruise_altitude = 150.0
+can_dive = true
+dive_cooldown = 5.0
+swarm_strength = 70.0
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
 texture_filter = 1

@@ -1,7 +1,7 @@
 extends CanvasLayer
 
 var overlay: Control
-var options: VBoxContainer
+var options: Control
 var main_buttons: VBoxContainer
 
 func _ready() -> void:
@@ -24,13 +24,9 @@ func _ready() -> void:
     _button(main_buttons, "Reprendre", func(): resume())
     _button(main_buttons, "Options", func(): _show_options())
     _button(main_buttons, "Menu principal", func(): _main_menu())
-    options = VBoxContainer.new()
+    options = OptionsPanel.new()
+    options.back_requested.connect(func(): _show_main())
     holder.add_child(options)
-    _label(options, "VOLUME MUSIQUE")
-    _slider(options, "Music")
-    _label(options, "VOLUME EFFETS")
-    _slider(options, "SFX")
-    _button(options, "Retour", func(): _show_main())
     _show_main()
     overlay.hide()
 
@@ -41,6 +37,8 @@ func _unhandled_input(event: InputEvent) -> void:
         get_viewport().set_input_as_handled()
 
 func pause() -> void:
+    if not get_tree().get_nodes_in_group("end_screen").is_empty():
+        return   # pas de pause par-dessus l'écran de fin
     get_tree().paused = true
     overlay.show()
     _show_main()

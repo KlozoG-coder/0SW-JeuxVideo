@@ -13,12 +13,23 @@ func _ready() -> void:
     sfx_player = AudioStreamPlayer.new()
     sfx_player.bus = "SFX"
     add_child(sfx_player)
-    var stream := load("res://assets/music_loop.wav") as AudioStreamWAV
-    if stream:
-        stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
-        music_player.stream = stream
-        music_player.play()
     load_settings()
+
+var current_music: String = ""
+
+# Joue une musique en boucle (sans la relancer si c'est déjà celle en cours).
+func play_music(track: String) -> void:
+    if track == current_music and music_player.playing:
+        return
+    var stream := load("res://assets/%s.wav" % track) as AudioStreamWAV
+    if stream == null:
+        return
+    stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+    stream.loop_begin = 0
+    stream.loop_end = stream.data.size() / 2   # 16 bits mono : 2 octets par échantillon
+    music_player.stream = stream
+    music_player.play()
+    current_music = track
 
 func _ensure_bus(bus_name: String) -> void:
     if AudioServer.get_bus_index(bus_name) == -1:

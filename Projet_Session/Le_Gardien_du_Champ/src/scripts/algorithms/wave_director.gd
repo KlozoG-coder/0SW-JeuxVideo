@@ -13,11 +13,12 @@ func register_wave_result(remaining_lives: int, crop_health: int, elapsed_second
     var observed: float = 0.4 * survival + 0.4 * harvest + 0.2 * speed
     performance = clampf(performance * 0.45 + observed * 0.55, 0.0, 1.0)
 
-func next_wave(level_number: int) -> Dictionary:
+func next_wave(level_number: int, bonus: float = 0.0) -> Dictionary:
     wave_index += 1
-    var difficulty: float = float(level_number - 1) + float(wave_index - 1) * 0.6 + performance
+    # bonus : difficulté supplémentaire propre au niveau (niveau 2 plus exigeant)
+    var difficulty: float = float(level_number - 1) + float(wave_index - 1) * 0.6 + performance + bonus
     return {
-        "count": clampi(2 + int(floor(difficulty * 1.6)), 2, 7),
-        "speed_multiplier": clampf(1.0 + difficulty * 0.12, 1.0, 1.8),
+        "count": clampi(4 + int(floor(difficulty * 1.6)), 4, 11),
+        "speed_multiplier": clampf(1.0 + difficulty * 0.12, 1.0, 1.9),
         "spawn_interval": clampf(1.2 - difficulty * 0.12, 0.45, 1.2)
     }
