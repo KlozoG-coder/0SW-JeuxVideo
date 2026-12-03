@@ -38,7 +38,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func pause() -> void:
     if not get_tree().get_nodes_in_group("end_screen").is_empty():
-        return   # pas de pause par-dessus l'écran de fin
+        return
     get_tree().paused = true
     overlay.show()
     _show_main()
@@ -54,10 +54,12 @@ func _main_menu() -> void:
 func _show_main() -> void:
     options.hide()
     main_buttons.show()
+    ArcadeInput.focus_first(main_buttons)
 
 func _show_options() -> void:
     main_buttons.hide()
     options.show()
+    ArcadeInput.focus_first(options)
 
 func _label(parent: Node, value: String) -> void:
     var label := Label.new()

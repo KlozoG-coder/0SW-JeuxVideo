@@ -18,7 +18,7 @@ const JUMP_FORCE: float = -520.0
 const GRAVITY: float = 1050.0
 const MAX_FALL_SPEED: float = 750.0
 const PROJECTILE_SCENE: PackedScene = preload("res://scenes/Projectile.tscn")
-const FIRE_RATE: float = 0.2          # secondes entre deux tirs (tir maintenu = rafale)
+const FIRE_RATE: float = 0.2
 const MUZZLE_OFFSET: Vector2 = Vector2(0.0, -14.0)
 const SPREAD_DEGREES: float = 1.5
 
@@ -62,7 +62,6 @@ func take_damage() -> void:
     if health <= 0:
         player_defeated.emit()
 
-
 func apply_gravity(delta: float) -> void:
     if not is_on_floor():
         velocity.y = minf(velocity.y + GRAVITY * delta, MAX_FALL_SPEED)
@@ -73,8 +72,6 @@ func horizontal_motion(delta: float) -> void:
     if direction != 0.0:
         sprite.flip_h = direction < 0.0
 
-# Visée : clic gauche = vers le curseur (360°, pour les ennemis volants) ;
-# touche J = devant le fermier.
 func _update_aim() -> void:
     var muzzle: Vector2 = global_position + MUZZLE_OFFSET
     mouse_aiming = Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
@@ -96,12 +93,10 @@ func fire_projectile() -> void:
     projectile.global_position = muzzle
     get_tree().current_scene.add_child(projectile)
     projectile.global_position = muzzle
-    # Flash de bouche + léger recul de caméra
     Effects.burst(get_tree().current_scene, muzzle, Color(1.0, 0.92, 0.45), 6, 110.0, 0.18, aim_direction, 40.0)
     shake = maxf(shake, 1.2)
     AudioManager.play_sfx("shoot")
 
-# Viseur et ligne de tir en pointillés quand on vise à la souris.
 func _draw() -> void:
     if not mouse_aiming:
         return
@@ -121,7 +116,6 @@ func play_animation(name: String) -> void:
         anim.play(name)
 
 func _create_animations() -> void:
-    # 8 colonnes x 5 lignes: Idle, Run, Jump, Fall, attack.
     var library := AnimationLibrary.new()
     var definitions := {"Idle": [0, 8, 0.14, true], "Run": [8, 8, 0.09, true], "Jump": [16, 1, 0.12, false], "Fall": [24, 1, 0.12, false], "attack": [32, 8, 0.07, false]}
     for animation_name in definitions:

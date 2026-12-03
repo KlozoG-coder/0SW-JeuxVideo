@@ -1,7 +1,6 @@
 class_name Effects
 extends RefCounted
 
-# Petites explosions de particules en pixels (flash de bouche, impacts, poussière).
 static func burst(parent: Node, pos: Vector2, color: Color, amount: int = 10, speed: float = 120.0, life: float = 0.35, direction: Vector2 = Vector2.UP, spread: float = 180.0) -> void:
     if parent == null or not parent.is_inside_tree():
         return

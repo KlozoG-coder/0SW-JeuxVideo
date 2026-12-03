@@ -1,9 +1,7 @@
 class_name EndScreen
 extends CanvasLayer
 
-# Écran de fin : niveau terminé, victoire ou défaite. Construit en code comme les autres menus.
-# Propose toujours « Menu principal » et, selon le cas, « Niveau suivant » ou « Rejouer ».
-signal primary_pressed   # Niveau suivant (niveau terminé) ou Rejouer (victoire / défaite)
+signal primary_pressed
 signal menu_pressed
 
 enum Kind { LEVEL_COMPLETE, VICTORY, DEFEAT }
@@ -28,7 +26,6 @@ func _ready() -> void:
     process_mode = Node.PROCESS_MODE_ALWAYS
     add_to_group("end_screen")
 
-# stats : Dictionary de lignes {libellé: valeur}. scores : top 5 (peut être vide). rank : rang obtenu ou -1.
 func show_screen(screen_kind: Kind, message: String, stats: Dictionary, scores: Array, rank: int) -> void:
     kind = screen_kind
     var accent: Color = COLORS[kind]
@@ -93,7 +90,6 @@ func show_screen(screen_kind: Kind, message: String, stats: Dictionary, scores: 
         Kind.DEFEAT: AudioManager.play_sfx("defeat")
         _: AudioManager.play_sfx("level_complete")
 
-# Animation d'apparition du panneau (fondu + léger zoom).
 func _animate_in() -> void:
     panel.pivot_offset = panel.size / 2.0
     panel.modulate.a = 0.0
@@ -163,7 +159,6 @@ func _button(parent: Node, label: String, action: Callable) -> Button:
     parent.add_child(button)
     return button
 
-# Raccourcis clavier : R = rejouer, Entrée = niveau suivant, Échap sans effet (pas de pause ici).
 func _unhandled_input(event: InputEvent) -> void:
     if not (event is InputEventKey) or not event.pressed or event.echo:
         return

@@ -1,13 +1,9 @@
 class_name Leaderboard
 extends RefCounted
 
-# Algorithme 6 : classement des 5 meilleurs scores (insertion dans une liste triée
-# de taille bornée). Complexité O(n) avec n <= 5. Sauvegarde dans user://scores.cfg.
 const MAX_ENTRIES: int = 5
 const SAVE_PATH: String = "user://scores.cfg"
 
-# Insère `score` dans `scores` (triée par ordre décroissant) et retourne son rang
-# (1 = meilleur) ou -1 s'il n'entre pas dans le top. Fonction pure, sans fichier.
 static func insert(scores: Array, score: int) -> int:
     if score <= 0:
         return -1
@@ -32,7 +28,6 @@ static func load_scores() -> Array:
     scores.sort_custom(func(a, b): return a > b)
     return scores.slice(0, MAX_ENTRIES)
 
-# Ajoute le score au classement sauvegardé. Retourne le rang obtenu (ou -1).
 static func submit(score: int) -> int:
     var scores: Array = load_scores()
     var rank: int = insert(scores, score)

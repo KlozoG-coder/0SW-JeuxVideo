@@ -1,8 +1,6 @@
 class_name EnemyDecision
 extends RefCounted
 
-# Algorithme 1 : choix d'un comportement en fonction de la distance,
-# de la position de la cible et du temps depuis la dernière détection.
 enum Mode { PATROL, CHASE, RETREAT }
 
 var mode: Mode = Mode.PATROL
@@ -39,4 +37,4 @@ func decide(delta: float, enemy_x: float, home_x: float, target_x: float, target
                 return -1.0
             if enemy_x < home_x - patrol_range:
                 return 1.0
-            return 0.0 # Conserver la direction de patrouille précédente
+            return 0.0

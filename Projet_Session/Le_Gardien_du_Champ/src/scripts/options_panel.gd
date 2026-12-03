@@ -1,21 +1,22 @@
 class_name OptionsPanel
 extends VBoxContainer
 
-# Menu Options partagé par le menu principal et le menu pause.
-# Deux onglets : « Son » (volumes) et « Aide » (objectif et toutes les touches du jeu).
 signal back_requested
 
+var tabs_ref: TabContainer
+var back_ref: Button
+
 const KEYS := [
-    ["A  ou  ←", "Se déplacer vers la gauche"],
-    ["D  ou  →", "Se déplacer vers la droite"],
-    ["Espace, W ou ↑", "Sauter"],
-    ["J", "Tirer des graines devant le fermier"],
-    ["Clic gauche (maintenu)", "Viser avec la souris (360°) et tirer en rafale"],
-    ["Échap", "Pause / reprendre la partie"],
-    ["R", "Rejouer (écran de victoire ou de défaite)"],
-    ["Entrée", "Niveau suivant (écran de fin de niveau)"],
-    ["Ctrl + M", "Couper / remettre le son"],
-    ["F3, F4 ou `", "Débogage complet (sinon FPS, mémoire, nœuds en coin)"],
+    ["A / D ou ← / →", "Joystick gauche / droite", "Se déplacer"],
+    ["Espace, W ou ↑", "Bouton A ou joystick haut", "Sauter"],
+    ["J", "Bouton B ou X", "Tirer devant le fermier"],
+    ["Clic gauche (maintenu)", "—", "Viser à la souris et tirer"],
+    ["Échap", "Start", "Pause / reprendre"],
+    ["R", "Bouton Y", "Rejouer (écran de fin)"],
+    ["Entrée", "Bouton A ou X", "Valider / niveau suivant"],
+    ["Ctrl + M", "—", "Couper / remettre le son"],
+    ["F3, F4 ou `", "—", "Débogage : caché / réduit / complet"],
+    ["—", "Start + Select", "Quitter le jeu (arcade)"],
 ]
 const GOALS := [
     "Protégez vos cultures : éliminez les insectes avant qu'ils les détruisent.",
@@ -37,6 +38,8 @@ func _ready() -> void:
     add_child(tabs)
     tabs.add_child(_sound_tab())
     tabs.add_child(_help_tab())
+    tabs_ref = tabs
+    tabs.tab_changed.connect(func(_i: int): _focus_current_tab())
     tabs.set_tab_title(0, "Son")
     tabs.set_tab_title(1, "Aide : touches du jeu")
     var back := Button.new()
@@ -45,6 +48,27 @@ func _ready() -> void:
     back.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
     back.pressed.connect(func(): AudioManager.play_sfx("click"); back_requested.emit())
     add_child(back)
+    back_ref = back
+    var hint := Label.new()
+    hint.text = "Arcade : L1 / R1 changent d'onglet"
+    hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    hint.add_theme_font_size_override("font_size", 12)
+    hint.add_theme_color_override("font_color", Color("b8c7c2"))
+    add_child(hint)
+
+func _unhandled_input(event: InputEvent) -> void:
+    if not is_visible_in_tree() or tabs_ref == null:
+        return
+    if event is InputEventJoypadButton and event.pressed and (event.button_index == JOY_BUTTON_LEFT_SHOULDER or event.button_index == JOY_BUTTON_RIGHT_SHOULDER):
+        var step: int = -1 if event.button_index == JOY_BUTTON_LEFT_SHOULDER else 1
+        tabs_ref.current_tab = clampi(tabs_ref.current_tab + step, 0, tabs_ref.get_tab_count() - 1)
+        get_viewport().set_input_as_handled()
+
+func _focus_current_tab() -> void:
+    if tabs_ref.current_tab == 0:
+        ArcadeInput.focus_first(tabs_ref.get_current_tab_control())
+    elif back_ref != null:
+        back_ref.grab_focus.call_deferred()
 
 func _sound_tab() -> Control:
     var tab := VBoxContainer.new()
@@ -58,14 +82,15 @@ func _sound_tab() -> Control:
     note.text = "Ctrl + M coupe ou remet tout le son."
     note.add_theme_color_override("font_color", Color("b8c7c2"))
     tab.add_child(note)
-    # Case à cocher : fonctionne même si F3 est une touche multimédia sur ton clavier.
     var dbg := CheckButton.new()
-    dbg.text = "Débogage complet (toutes les données)"
+    dbg.text = "Afficher les données de débogage"
     var overlay = get_tree().root.get_node_or_null("DebugOverlay")
     dbg.button_pressed = overlay != null and overlay.shown
     dbg.toggled.connect(func(on: bool):
         var o = get_tree().root.get_node_or_null("DebugOverlay")
-        if o != null: o._set_shown(on))
+        if o != null:
+            o.mini_on = false
+            o._set_shown(on))
     tab.add_child(dbg)
     return tab
 
@@ -73,22 +98,28 @@ func _help_tab() -> Control:
     var tab := VBoxContainer.new()
     tab.name = "Aide"
     tab.add_theme_constant_override("separation", 4)
-    _heading(tab, "Touches")
+    _heading(tab, "Touches        (clavier — arcade)")
     var grid := GridContainer.new()
-    grid.columns = 2
-    grid.add_theme_constant_override("h_separation", 30)
+    grid.columns = 3
+    grid.add_theme_constant_override("h_separation", 18)
     grid.add_theme_constant_override("v_separation", 1)
     tab.add_child(grid)
     for row in KEYS:
         var key := Label.new()
         key.text = row[0]
-        key.custom_minimum_size = Vector2(190, 0)
-        key.add_theme_font_size_override("font_size", 14)
+        key.custom_minimum_size = Vector2(170, 0)
+        key.add_theme_font_size_override("font_size", 13)
         key.add_theme_color_override("font_color", Color("f2c94c"))
         grid.add_child(key)
+        var arcade := Label.new()
+        arcade.text = row[1]
+        arcade.custom_minimum_size = Vector2(190, 0)
+        arcade.add_theme_font_size_override("font_size", 13)
+        arcade.add_theme_color_override("font_color", Color("8fd3ff"))
+        grid.add_child(arcade)
         var action := Label.new()
-        action.text = row[1]
-        action.add_theme_font_size_override("font_size", 14)
+        action.text = row[2]
+        action.add_theme_font_size_override("font_size", 13)
         grid.add_child(action)
     return tab
 

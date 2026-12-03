@@ -1,17 +1,11 @@
 extends Node2D
 
-# Décor du champ : herbe, terre labourée, rangées de cultures bien visibles
-# (maïs, blé, citrouilles, tournesols, choux), clôtures, fleurs, épouvantail.
-# Les plants se balancent légèrement avec le vent.
 const FIELD_LENGTH: int = 2400
 const GROUND_Y: float = 186.0
 
-# Zone des cultures à défendre (alignée sur CropZone dans Main.tscn)
 const CROP_FIELD_START: float = 1770.0
 const CROP_FIELD_END: float = 2150.0
 
-# 0 = décor complet sans les cultures à défendre ; 1 = uniquement ces cultures
-# (couche avec shader qui devient rouge quand les insectes les attaquent).
 @export var crop_layer_only: bool = false
 
 var time_passed: float = 0.0
@@ -28,7 +22,6 @@ func _ready() -> void:
         mat.shader = load("res://assets/crop_damage.gdshader")
         material = mat
 
-# Appelé par game.gd : ratio = part de cultures détruites (0 à 1).
 func set_damage(ratio: float) -> void:
     damage_level = clampf(ratio, 0.0, 1.0)
 
@@ -57,27 +50,22 @@ func _draw() -> void:
     _draw_fences()
     _draw_decorations()
 
-# ---------- Sol ----------
 func _draw_ground() -> void:
     draw_rect(Rect2(0, GROUND_Y, FIELD_LENGTH, 170), Color("#8a5232"))
     draw_rect(Rect2(0, GROUND_Y + 22, FIELD_LENGTH, 150), Color("#7a4829"))
     draw_rect(Rect2(0, GROUND_Y - 2, FIELD_LENGTH, 10), Color("#5fae4a"))
     draw_rect(Rect2(0, GROUND_Y - 2, FIELD_LENGTH, 3), Color("#86cf5c"))
     draw_rect(Rect2(0, GROUND_Y + 8, FIELD_LENGTH, 4), Color("#6b3f25"))
-    # herbe en brins
     for x in range(0, FIELD_LENGTH, 7):
         var h: float = 4.0 + float((x * 7) % 5)
         var sway: float = sin(time_passed * 2.0 + x * 0.05) * 1.5
         draw_line(Vector2(x, GROUND_Y - 1), Vector2(x + sway, GROUND_Y - 1 - h), Color("#6cbd4f") if x % 14 == 0 else Color("#4f9a3f"), 2.0)
-    # cailloux et mottes
     for x in range(10, FIELD_LENGTH, 53):
         var y: float = GROUND_Y + 20.0 + float((x * 13) % 40)
         draw_rect(Rect2(x, y, 9, 4), Color("#6a3c22"))
         draw_rect(Rect2(x + 3, y - 1, 4, 2), Color("#a96c43"))
-    # petit sentier de terre clair
     draw_rect(Rect2(0, GROUND_Y + 14, FIELD_LENGTH, 6), Color("#b98a5b"))
 
-# ---------- Potager du village (début du niveau) ----------
 func _draw_village_garden() -> void:
     for x in range(60, 1700, 190):
         var kind: int = (x / 190) % 4
@@ -88,14 +76,11 @@ func _draw_village_garden() -> void:
             2: _draw_row(x + 10, 5, 22, "wheat")
             3: _draw_row(x + 14, 3, 34, "pumpkin")
 
-# ---------- Champ principal à protéger ----------
 func _draw_crop_soil() -> void:
     var span: float = CROP_FIELD_END - CROP_FIELD_START
-    # terre labourée plus sombre avec sillons
     draw_rect(Rect2(CROP_FIELD_START - 10, GROUND_Y - 4, span + 20, 14), Color("#5a321c"))
     for sx in range(int(CROP_FIELD_START), int(CROP_FIELD_END), 12):
         draw_line(Vector2(sx, GROUND_Y + 2), Vector2(sx + 8, GROUND_Y + 2), Color("#74442a"), 2.0)
-    # panneau « CULTURES »
     var px: float = CROP_FIELD_START - 30.0
     draw_line(Vector2(px, GROUND_Y), Vector2(px, GROUND_Y - 38), Color("#6b422b"), 4.0)
     draw_rect(Rect2(px - 22, GROUND_Y - 52, 44, 18), Color("#c99a5b"))
@@ -104,9 +89,7 @@ func _draw_crop_soil() -> void:
     draw_rect(Rect2(px - 3, GROUND_Y - 50, 2, 10), Color("#4a7a2e"))
     draw_circle(Vector2(px + 8, GROUND_Y - 43), 3.5, Color("#f5c842"))
 
-# Plantes du champ à défendre (couche avec shader rouge).
 func _draw_crop_plants() -> void:
-    # maïs à l'arrière, tournesols, blé, citrouilles devant
     var x: float = CROP_FIELD_START
     var i: int = 0
     while x < CROP_FIELD_END:
@@ -137,7 +120,6 @@ func _draw_row(start_x: float, count: int, spacing: float, kind: String) -> void
     for k in range(count):
         _draw_plant(Vector2(start_x + k * spacing, GROUND_Y - 2.0), kind, k + int(start_x))
 
-# ---------- Plants ----------
 func _sway(seed_value: int, amount: float) -> float:
     return sin(time_passed * 1.8 + float(seed_value) * 0.7) * amount
 
@@ -154,18 +136,15 @@ func _draw_corn(p: Vector2, s: int) -> void:
     var sw: float = _sway(s, 2.5)
     var top: Vector2 = p + Vector2(sw, -58.0)
     draw_line(p, top, Color("#3d8a36"), 4.0)
-    # feuilles longues
     for k in range(4):
         var y: float = -12.0 - k * 11.0
         var dir: float = 1.0 if k % 2 == 0 else -1.0
         var base: Vector2 = p + Vector2(sw * (-y / 58.0), y)
         draw_colored_polygon(PackedVector2Array([base, base + Vector2(dir * 22.0, y * 0.0 - 12.0 + sw), base + Vector2(dir * 8.0, 3.0)]), Color("#58b24a") if k % 2 == 0 else Color("#47a03c"))
-    # épi doré
     var cob: Vector2 = p + Vector2(sw * 0.6 + 5.0, -34.0)
     draw_rect(Rect2(cob, Vector2(7, 15)), Color("#f2c744"))
     draw_rect(Rect2(cob + Vector2(0, 0), Vector2(7, 3)), Color("#f9e07a"))
     draw_rect(Rect2(cob + Vector2(-1, 9), Vector2(9, 8)), Color("#4f9e3e"))
-    # panache
     draw_line(top, top + Vector2(-5, -6), Color("#c9a84a"), 2.0)
     draw_line(top, top + Vector2(5, -7), Color("#c9a84a"), 2.0)
 
@@ -219,11 +198,9 @@ func _draw_tomato(p: Vector2, s: int) -> void:
     draw_circle(top + Vector2(6, 4), 4.0, Color("#e63b3b"))
     draw_circle(top + Vector2(0, -8), 3.5, Color("#ff5a4a"))
 
-# ---------- Clôtures ----------
 func _draw_fences() -> void:
     for x in range(30, FIELD_LENGTH, 270):
         _draw_fence(float(x), 4)
-    # clôture serrée autour du champ défendu
     _draw_fence(CROP_FIELD_START - 20.0, 2)
     _draw_fence(CROP_FIELD_END - 6.0, 2)
 
@@ -236,7 +213,6 @@ func _draw_fence(x: float, sections: int) -> void:
     draw_rect(Rect2(x, GROUND_Y - 24, step * sections, 4), Color("#b17f4d"))
     draw_rect(Rect2(x, GROUND_Y - 14, step * sections, 4), Color("#a06f40"))
 
-# ---------- Décors : fleurs, buissons, meules, épouvantail ----------
 func _draw_decorations() -> void:
     for x in range(40, FIELD_LENGTH, 97):
         var c: Color = [Color("#ef5a7a"), Color("#fcd34a"), Color("#ffffff"), Color("#b36be0")][(x / 97) % 4]

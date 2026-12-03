@@ -1,7 +1,5 @@
 extends Area2D
 
-# Graine tirée comme une vraie balle : trajectoire en ligne droite dans la
-# direction visée (360°), traînée lumineuse, impact avec particules.
 const SPEED: float = 640.0
 const TRAIL_POINTS: int = 8
 

@@ -98,7 +98,6 @@ def save(name, x, outdir, peak=0.85):
         w.writeframes(pcm.tobytes())
     print(f"{name}.wav  {len(x)/SR:.2f} s")
 
-# ------------------------------------------------------------------ effets sonores
 def melody(notes, step, kind="square", vol=0.5, tail=0.35):
     """notes : liste de (midi, durée en pas). Retourne un signal."""
     total = sum(d for _, d in notes) * step + tail
@@ -113,43 +112,42 @@ def melody(notes, step, kind="square", vol=0.5, tail=0.35):
         t0 += d * step
     return buf
 
-def sfx_victory():   # fanfare ascendante
+def sfx_victory():
     return melody([(60, 1), (64, 1), (67, 1), (72, 2), (67, 1), (72, 1), (76, 3)], 0.16, "square", 0.45, 0.8)
 
-def sfx_defeat():    # descente en mineur
+def sfx_defeat():
     return melody([(67, 2), (63, 2), (60, 2), (55, 4)], 0.24, "tri", 0.8, 0.9)
 
-def sfx_level_complete():  # arpège brillant
+def sfx_level_complete():
     return melody([(60, 1), (64, 1), (67, 1), (72, 1), (76, 2)], 0.11, "tri", 0.7, 0.6)
 
-def sfx_combo():     # petit « ding » montant
+def sfx_combo():
     return melody([(84, 1), (91, 2)], 0.055, "sine", 0.8, 0.15)
 
-def sfx_wave():      # cor court de début de vague
+def sfx_wave():
     n = int(SR * 0.55)
     f = np.concatenate([np.full(n // 2, 196.0), np.full(n - n // 2, 261.6)])
     x = np.sin(2 * np.pi * np.cumsum(f) / SR) + 0.5 * np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * 0.4
     return lowpass(x, 1800) * env_adsr(n, 0.03, 0.1, 0.8, 0.15)
 
-def sfx_dive():      # souffle + sifflement descendant
+def sfx_dive():
     n = int(SR * 0.55); t = np.arange(n) / SR
     noise = lowpass(rng.standard_normal(n), 2400) - lowpass(rng.standard_normal(n), 300)
     sweep = np.sin(2 * np.pi * np.cumsum(1400 * np.exp(-t * 3.2) + 180) / SR) * 0.35
     e = np.sin(np.pi * np.clip(t / 0.55, 0, 1)) ** 1.5
     return (noise * 0.9 + sweep) * e
 
-def sfx_crop_hit():  # choc sourd + craquement
+def sfx_crop_hit():
     n = int(SR * 0.32); t = np.arange(n) / SR
     thud = np.sin(2 * np.pi * np.cumsum(110 * np.exp(-t * 9) + 50) / SR) * np.exp(-t * 11)
     crunch = (rng.standard_normal(n) - lowpass(rng.standard_normal(n), 1200)) * np.exp(-t * 20) * 0.35
     return thud + crunch
 
-# ------------------------------------------------------------------ musiques
 def music_menu():
     """Pastoral calme, sol majeur, 78 bpm, 8 mesures."""
     bpm = 78; beat = 60 / bpm; bars = 8; L = bars * 4 * beat
     buf = np.zeros(int(SR * (L + 3)))
-    chords = [(55, [67, 71, 74]), (52, [64, 67, 71]), (48, [60, 64, 67]), (50, [62, 66, 69])] * 2   # G, Em, C, D
+    chords = [(55, [67, 71, 74]), (52, [64, 67, 71]), (48, [60, 64, 67]), (50, [62, 66, 69])] * 2
     arps = [0, 1, 2, 1, 2, 1, 0, 1]
     for b, (root, tones) in enumerate(chords):
         start = b * 4 * beat
@@ -159,7 +157,6 @@ def music_menu():
         for k in range(8):
             note = tones[arps[k] % 3] + (12 if k in (3, 5) else 0)
             mix_into(buf, pluck(midi(note), 1.0 * beat * 1.4, 0.34), start + k * beat / 2)
-    # petite mélodie : 32 temps = 8 mesures
     mel = [(79, 1.5), (None, .5), (78, 1), (76, 1), (74, 3), (None, 1),
            (76, 1.5), (None, .5), (74, 1), (72, 1), (71, 3), (None, 1),
            (72, 1.5), (None, .5), (74, 1), (76, 1), (79, 3), (None, 1),
@@ -176,12 +173,12 @@ def music_level2():
     """Jungle tendue, la mineur, 132 bpm, 8 mesures, percussions."""
     bpm = 132; beat = 60 / bpm; bars = 8; L = bars * 4 * beat
     buf = np.zeros(int(SR * (L + 2)))
-    roots = [57, 53, 55, 52] * 2     # Am, F, G, E
+    roots = [57, 53, 55, 52] * 2
     thirds = [60, 57, 59, 56]
     for b in range(bars):
         start = b * 4 * beat
         r = roots[b]
-        for k in range(8):   # basse en croches
+        for k in range(8):
             mix_into(buf, bass(midi(r - 24), beat * 0.45, 0.42), start + k * beat / 2)
         mix_into(buf, pad(midi(r), 4 * beat + 0.3, 0.14), start)
         mix_into(buf, pad(midi(thirds[b % 4 if b < 4 else (b - 4)]), 4 * beat + 0.3, 0.1), start)
@@ -189,7 +186,6 @@ def music_level2():
             mix_into(buf, kick(0.75), start + k * beat)
         for k in range(8):
             mix_into(buf, hat(0.16 if k % 2 else 0.1), start + k * beat / 2)
-        # motif de lead (flûte stridente)
         pattern = [0, 3, 7, 3, 12, 7, 3, 0] if b % 2 == 0 else [0, 5, 8, 5, 12, 8, 5, 0]
         for k, off in enumerate(pattern):
             note = r + 12 + off

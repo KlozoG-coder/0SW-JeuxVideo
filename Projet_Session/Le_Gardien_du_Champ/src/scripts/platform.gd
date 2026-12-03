@@ -4,7 +4,6 @@ extends StaticBody2D
 
 func _draw() -> void:
     var half_width: float = platform_width / 2.0
-    # Poutres, planches et contour visibles sur le fond du village.
     draw_rect(Rect2(-half_width + 13, 7, 8, 24), Color("#6b422b"))
     draw_rect(Rect2(half_width - 21, 7, 8, 24), Color("#6b422b"))
     draw_rect(Rect2(-half_width, -9, platform_width, 18), Color("#69412b"))

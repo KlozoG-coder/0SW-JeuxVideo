@@ -11,17 +11,16 @@ signal defeated(points: int)
 @export var points: int = 100
 @export var hover_amplitude: float = 4.0
 @export var show_health_bar: bool = false
-@export var anim_fps: float = 8.0   # vitesse de l'animation (feuille de sprites)
-# --- Ennemis volants (frelon) ---
-@export var flying: bool = false            # vole à une altitude de croisière au lieu de marcher
-@export var cruise_altitude: float = 150.0   # hauteur (y) de croisière
-@export var can_dive: bool = false          # peut plonger en courbe de Bézier (algorithme 4)
-@export var dive_cooldown: float = 4.5      # délai moyen entre deux plongeons
-@export var swarm_strength: float = 0.0     # force de l'essaim (algorithme 3)
+@export var anim_fps: float = 8.0
+@export var flying: bool = false
+@export var cruise_altitude: float = 150.0
+@export var can_dive: bool = false
+@export var dive_cooldown: float = 4.5
+@export var swarm_strength: float = 0.0
 
-const CROP_TARGET_X: float = 1960.0         # centre du champ à défendre (CropZone)
+const CROP_TARGET_X: float = 1960.0
 const CROP_TARGET_Y: float = 150.0
-const WINDUP_TIME: float = 0.3              # alerte avant le plongeon
+const WINDUP_TIME: float = 0.3
 const DIVE_TIME: float = 0.6
 const CLIMB_TIME: float = 0.7
 
@@ -34,9 +33,8 @@ var hit_flash: float = 0.0
 var flash_material: ShaderMaterial
 var target: CharacterBody2D
 var brain: EnemyDecision = EnemyDecision.new()
-# État du plongeon : "" (aucun), "windup", "dive", "climb"
 var dive_state: String = ""
-var diving: bool = false                    # lu par CropZone : vrai pendant la descente
+var diving: bool = false
 var dive_t: float = 0.0
 var dive_timer: float = 0.0
 var dive_p0: Vector2
@@ -51,11 +49,9 @@ func _ready() -> void:
     flash_material = ShaderMaterial.new()
     flash_material.shader = load("res://assets/hit_flash.gdshader")
     $Sprite2D.material = flash_material
-    # Décalage aléatoire : les insectes d'une même vague ne battent pas des ailes en même temps
     anim_time = randf() * float($Sprite2D.hframes)
     start_position = global_position
     if flying:
-        # Les frelons évoluent en altitude (et non au niveau du sol).
         start_position.y = cruise_altitude + randf_range(-10.0, 10.0)
         position.y = start_position.y
         add_to_group("swarm")
@@ -95,7 +91,6 @@ func _physics_process(delta: float) -> void:
     if patrol_direction != 0.0:
         $Sprite2D.flip_h = patrol_direction < 0.0
 
-# Algorithme 3 : l'essaim écarte les frelons les uns des autres.
 func _apply_swarm(delta: float) -> void:
     if swarm_strength <= 0.0:
         return
@@ -107,7 +102,6 @@ func _apply_swarm(delta: float) -> void:
     position.x = clampf(position.x + swarm_push.x * swarm_strength * delta, 40.0, 2360.0)
     start_position.y = clampf(start_position.y + swarm_push.y * swarm_strength * 0.5 * delta, cruise_altitude - 12.0, cruise_altitude + 12.0)
 
-# Choisit une cible (le fermier ou les cultures) et lance l'alerte de plongeon.
 func _try_start_dive(delta: float, target_x: float) -> void:
     dive_timer -= delta
     if dive_timer > 0.0 or brain.mode == EnemyDecision.Mode.RETREAT:
@@ -127,7 +121,6 @@ func _try_start_dive(delta: float, target_x: float) -> void:
 func _update_dive(delta: float) -> void:
     match dive_state:
         "windup":
-            # L'insecte vibre sur place : le joueur a le temps de réagir.
             dive_t += delta / WINDUP_TIME
             position.x += sin(elapsed * 60.0) * 0.6
             if dive_t >= 1.0:
@@ -145,7 +138,6 @@ func _update_dive(delta: float) -> void:
             global_position = DivePath.bezier(dive_p0, dive_p1, dive_p2, DivePath.ease_in(dive_t))
             $Sprite2D.flip_h = dive_p2.x < dive_p0.x
             if dive_t >= 1.0:
-                # Après l'impact, le frelon continue dans le même sens et reprend de l'altitude.
                 var heading: float = 1.0 if dive_p2.x >= dive_p0.x else -1.0
                 dive_p0 = global_position
                 dive_p2 = Vector2(clampf(dive_p0.x + heading * 110.0, 40.0, 2360.0), cruise_altitude)
@@ -169,7 +161,6 @@ func take_damage(amount: int = 1) -> void:
         defeated.emit(points)
         queue_free()
 
-# Flash de shader : blanc quand une graine touche, rouge au contact du fermier.
 func flash(color: Color) -> void:
     hit_flash = 1.0
     flash_material.set_shader_parameter("flash_color", color)
@@ -179,7 +170,6 @@ func _on_body_entered(body: Node2D) -> void:
         flash(Color(1.0, 0.25, 0.2))
         body.take_damage()
 
-# Barre de vie au-dessus des gros insectes (niveau 2).
 func _draw() -> void:
     if not show_health_bar or health >= max_health or health <= 0:
         return

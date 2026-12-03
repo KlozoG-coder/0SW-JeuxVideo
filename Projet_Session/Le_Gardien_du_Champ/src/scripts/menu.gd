@@ -5,7 +5,6 @@ var options_panel: Control
 
 func _ready() -> void:
     AudioManager.play_music("music_menu")
-    # Image de fond du menu (village, montagnes et ciel), recadrée pour remplir l'écran
     var background := TextureRect.new()
     background.texture = load("res://assets/menu_background.png")
     background.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -18,7 +17,6 @@ func _ready() -> void:
     add_child(center)
     var holder := VBoxContainer.new()
     holder.add_theme_constant_override("separation", 15)
-    # Panneau sombre semi-transparent derrière les boutons pour garder le texte lisible
     var backing := PanelContainer.new()
     var style := StyleBoxFlat.new()
     style.bg_color = Color(0.05, 0.12, 0.11, 0.78)
@@ -33,7 +31,6 @@ func _ready() -> void:
     _button(main_panel, "Jouer", func(): _start())
     _button(main_panel, "Options", func(): _show(options_panel))
     _button(main_panel, "Quitter", func(): get_tree().quit())
-    # Les instructions (touches du jeu) sont dans Options, pas dans le menu principal.
     options_panel = OptionsPanel.new()
     options_panel.back_requested.connect(func(): _show(main_panel))
     holder.add_child(options_panel)
@@ -73,6 +70,7 @@ func _slider(parent: Node, title: String, bus: String) -> void:
 func _show(active: Control) -> void:
     main_panel.visible = active == main_panel
     options_panel.visible = active == options_panel
+    ArcadeInput.focus_first(active)
 
 func _start() -> void:
     RunStats.reset()

@@ -17,7 +17,6 @@ func _ready() -> void:
 
 var current_music: String = ""
 
-# Joue une musique en boucle (sans la relancer si c'est déjà celle en cours).
 func play_music(track: String) -> void:
     if track == current_music and music_player.playing:
         return
@@ -26,7 +25,7 @@ func play_music(track: String) -> void:
         return
     stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
     stream.loop_begin = 0
-    stream.loop_end = stream.data.size() / 2   # 16 bits mono : 2 octets par échantillon
+    stream.loop_end = stream.data.size() / 2
     music_player.stream = stream
     music_player.play()
     current_music = track

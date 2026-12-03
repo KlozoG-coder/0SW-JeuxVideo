@@ -1,8 +1,6 @@
 shader_type canvas_item;
 
-// damage : 0 = cultures saines, 1 = cultures détruites (rouges et fanées)
 uniform float damage : hint_range(0.0, 1.0) = 0.0;
-// hit : flash bref quand un insecte touche les cultures
 uniform float hit : hint_range(0.0, 1.0) = 0.0;
 
 void fragment() {

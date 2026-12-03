@@ -1,6 +1,5 @@
 extends "res://scripts/field.gd"
 
-# Niveau 2 : même système de cultures que le village, sur un sol de jungle.
 func _draw_ground() -> void:
     draw_rect(Rect2(0, GROUND_Y, FIELD_LENGTH, 170), Color("#4e3b2e"))
     draw_rect(Rect2(0, GROUND_Y + 22, FIELD_LENGTH, 150), Color("#3f2f25"))

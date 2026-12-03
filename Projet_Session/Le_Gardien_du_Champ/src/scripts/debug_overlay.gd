@@ -1,14 +1,13 @@
 extends CanvasLayer
 
-# Données pour le débogage (touche F3) : performances, état du joueur, des ennemis,
-# des vagues, du combo, et zones de détection des insectes dessinées sur la scène.
 const MODE_NAMES := ["PATROUILLE", "POURSUITE", "FUITE"]
 const MODE_COLORS := [Color(0.4, 0.9, 0.5), Color(1.0, 0.75, 0.2), Color(0.5, 0.7, 1.0)]
 
 var label: Label
 var canvas: Control
-var shown: bool = false          # mode complet (F3 / F4)
-var mini: Label                   # mode réduit : FPS, mémoire, nœuds (toujours visible dans un niveau)
+var shown: bool = false
+var mini_on: bool = false
+var mini: Label
 
 func _ready() -> void:
     layer = 50
@@ -44,15 +43,23 @@ func _ready() -> void:
     _set_shown(false)
 
 func _input(event: InputEvent) -> void:
-    # F3, F4 ou la touche ` : sur beaucoup de portables, F3 demande Fn (touche multimédia).
     if event is InputEventKey and event.pressed and not event.echo:
         var keys := [KEY_F3, KEY_F4, KEY_QUOTELEFT]
         if event.keycode in keys or event.physical_keycode in keys:
-            _set_shown(not shown)
+            cycle()
             get_viewport().set_input_as_handled()
 
+func cycle() -> void:
+    if shown:
+        _set_shown(false)
+        mini_on = false
+    elif mini_on:
+        _set_shown(true)
+    else:
+        mini_on = true
+
 func toggle() -> void:
-    _set_shown(not shown)
+    cycle()
 
 func _set_shown(value: bool) -> void:
     shown = value
@@ -67,7 +74,7 @@ func _mini_text() -> String:
 func _process(_delta: float) -> void:
     var scene: Node = get_tree().current_scene
     var in_level: bool = scene != null and "wave_number" in scene
-    mini.visible = in_level and not shown
+    mini.visible = in_level and mini_on and not shown
     if mini.visible:
         mini.text = _mini_text()
     if not shown:
@@ -89,7 +96,7 @@ func _build_text() -> String:
     var scene: Node = get_tree().current_scene
     if scene == null:
         return "\n".join(lines)
-    var player = get_tree().get_first_node_in_group("player")   # non typé : évite de compiler Player avant les autoloads
+    var player = get_tree().get_first_node_in_group("player")
     if player != null:
         var state_name: String = "?"
         var machine = player.get_node_or_null("StateMachine")
@@ -114,7 +121,6 @@ func _build_text() -> String:
         shown_count += 1
     return "\n".join(lines)
 
-# Cercles de détection et mode de chaque insecte (coordonnées monde -> écran).
 func _draw_world_markers() -> void:
     var xform: Transform2D = get_viewport().get_canvas_transform()
     var zoom: float = xform.get_scale().x
